@@ -212,6 +212,17 @@ def main():
     reg = ler(EST / "longas.json", [])
     if not teste and any(x["data"] == data for x in reg):
         print("oração longa de hoje já feita"); return
+    if not teste:   # trava 2: confere direto no YouTube se a longa de hoje já está agendada (outra rodada pode não ter salvo)
+        try:
+            from youtube import ja_agendado
+            hh, mm = map(int, HORA.split(":"))
+            alvo = datetime.strptime(data, "%Y-%m-%d").replace(hour=hh, minute=mm, tzinfo=BRT).astimezone(timezone.utc)
+            existe = ja_agendado(alvo.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            if existe:
+                print("oração longa de hoje já está no YouTube:", existe)
+                salvar(EST / "longas.json", reg + [{"data": data, "titulo": existe, "obs": "achada no YouTube"}]); return
+        except Exception as e:
+            print("AVISO não consegui conferir o YouTube:", e)
     rnd = random.Random(data)
     pasta = RAIZ / "saida" / f"longa_{data}"; tmp = pasta / "tmp"; tmp.mkdir(parents=True, exist_ok=True)
     r = roteiro(rnd); r["data"] = data; print("roteiro:", r["titulo"], sum(len(s["texto"].split()) for s in r["secoes"]), "palavras")
@@ -311,7 +322,7 @@ def main():
     reg.append({"data": data, "video_id": vid, "titulo": r["titulo"], "min": round(dur(video) / 60, 1)})
     salvar(EST / "longas.json", reg)
     subprocess.run("git add estado && git -c user.name=robo -c user.email=robo@users.noreply.github.com commit -qm 'fathers: longa' "
-                   "&& git pull -q --rebase && git push -q", shell=True, cwd=RAIZ)
+                   "&& git pull -q --rebase -X theirs && git push -q", shell=True, cwd=RAIZ)
     try:
         from main import avisar
         avisar(f"Father's Embrace — oração longa agendada para {HORA}: {r['titulo']} ({dur(video) / 60:.0f} min)")
