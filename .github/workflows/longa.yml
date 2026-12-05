@@ -1,0 +1,54 @@
+name: Daily long prayer
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "vazio = produz e agenda; teste = só produz 1 (não publica)"
+        required: false
+        default: ""
+  schedule:
+    # a oração longa vai ao ar às 21h de Brasília (19h em Nova York); várias rodadas por segurança (a trava impede duplicado)
+    - cron: "23 11 * * *"
+    - cron: "41 14 * * *"
+    - cron: "19 17 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: longa
+  cancel-in-progress: false
+jobs:
+  produzir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install -q pillow numpy opencv-python-headless onnxruntime kokoro-onnx soundfile
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/depth-anything-v2-small.onnx
+            ~/.cache/kokoro
+          key: modelos-v1
+      - name: Produzir
+        env:
+          SEGREDOS: ${{ secrets.SEGREDOS }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+          MODO: ${{ github.event.inputs.modo }}
+        run: |
+          eval "$(python3 -c "import json,os,shlex;d=json.loads(os.environ['SEGREDOS']);print('\n'.join(f'export {k}={shlex.quote(str(v))}' for k,v in d.items()))")"
+          cd robo && python3 longa.py $MODO
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: videos
+          path: |
+            saida/**/longa.mp4
+            saida/**/capa.jpg
+          retention-days: 3
+      - name: Salvar estado
+        if: always()
+        run: |
+          git config user.name robo && git config user.email robo@users.noreply.github.com
+          git add estado && git commit -qm "fathers: oração longa" || exit 0
+          git pull -q --rebase && git push -q
