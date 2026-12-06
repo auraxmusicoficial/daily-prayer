@@ -9,17 +9,24 @@ from ia import gerar
 
 MODELO = "@cf/black-forest-labs/flux-2-klein-4b"
 REF = RAIZ / "assets" / "referencia_jesus.jpg"
-JESUS = ("Jesus Christ (kind serene face, warm brown eyes, shoulder-length wavy brown hair, short neat beard, simple white robe)")
-# identity of Father's Embrace (06/12/2026): "devotional moment" — realistic cinematic PHOTO of quiet moments with God, calm and cozy
-ESTILO = ("photorealistic cinematic photograph, quiet intimate moment, natural textures, shot on a 35mm lens, shallow depth of field, soft "
-          "window light or candle light, muted calm colors with gentle blue and warm tones, peaceful, correct hands and faces, vertical "
-          "9:16 composition, no text, no letters, no watermark, not a painting, not a drawing, not an illustration")
-LUZ = {"manha": "soft morning window light", "tarde": "calm overcast afternoon light", "noite": "night, candle light and a small lamp"}
-GUIA = """- Show QUIET DEVOTIONAL MOMENTS of everyday American life, matching the prayer: hands resting on an open Bible with a cup of coffee
-  at sunrise, a person praying by a rainy window, a woman journaling her prayers, a man kneeling by his bed at night, a walk on a quiet
-  country road at dawn, a lit candle beside a Bible, a couple holding hands in prayer at the kitchen table.
-- At most ONE scene shows JESUS (write the word JESUS), always realistic and gentle; all others are real people and places.
-- Scene 1 is a calm, beautiful close-up of hands praying over an open Bible or a person praying (it becomes the thumbnail)."""
+JESUS = ("Jesus Christ (calm face, warm hazel eyes, long dark brown hair loosely tied back, short trimmed beard, simple off-white "
+         "linen garment with a grey-blue mantle)")
+RESPEITO = ("Jesus is always dignified, reverent and fully clothed in modest robes; gestures are gentle and pastoral (a hand on the "
+            "shoulder, praying together, a blessing, a warm look); children appear only together with their parents or family; "
+            "no blood, no wounds, no crown of thorns, no romantic or ambiguous closeness, no bedrooms or beds, no lying down together")
+# identity of Father's Embrace (06/12/2026): "quiet moments with Jesus" — realistic cinematic PHOTO, calm, candle/window light, blue and warm
+ESTILO = ("photorealistic cinematic photograph, ultra realistic, quiet intimate atmosphere, natural textures, shot on a 50mm lens, shallow "
+          "depth of field, soft window light or candle light, muted calm colors with gentle blue and warm tones, peaceful, correct hands "
+          "and faces, vertical 9:16 composition, no text, no letters, no watermark, not a painting, not a drawing, not an illustration, "
+          "no halo ring")
+LUZ = {"manha": "soft blue morning window light", "tarde": "calm overcast afternoon light", "noite": "night, candle light and a small warm lamp"}
+GUIA = """- At least {n_j} scenes show JESUS (write the word JESUS in them) in QUIET DEVOTIONAL MOMENTS of American life today: Jesus sitting
+  beside a man praying at a kitchen table by a rainy window, Jesus with a hand on the shoulder of a woman reading her Bible at dawn,
+  Jesus standing by a candle in a quiet living room looking at the viewer, Jesus walking with someone on a calm country road at sunrise,
+  Jesus praying with a couple at their table — matching what the prayer says.
+- The other scenes: calm realistic devotional moments (hands on an open Bible with coffee, a candle, a quiet window at dawn).
+- Scene 1 is a calm, realistic close-up of Jesus in soft window or candle light looking gently at the viewer (it becomes the thumbnail).
+- """ + RESPEITO + "."
 
 
 def disponivel():
@@ -49,7 +56,7 @@ Return JSON: {{"cenas": [{{"cena": "...", "inicio": "..."}}]}}"""
 
 def pintar(desc, periodo, saida, semente=None):
     tem_jesus = "jesus" in desc.lower()
-    prompt = f"{desc.replace('JESUS', JESUS).replace('Jesus', JESUS) if tem_jesus else desc}. {LUZ[periodo]}. {ESTILO}"
+    prompt = f"{desc.replace('JESUS', JESUS).replace('Jesus', JESUS) if tem_jesus else desc}. {LUZ[periodo]}. {ESTILO}" + (f". {RESPEITO}" if tem_jesus else "")
     campos = ["-F", f"prompt={prompt[:2000]}", "-F", "width=768", "-F", "height=1344"]
     if semente is not None:
         campos += ["-F", f"seed={semente}"]
@@ -83,11 +90,12 @@ def conferir(arquivos):
         import visao
         return visao.escolher(arquivos, "These images are for a Christian prayer video. List ONLY images with SEVERE, obvious problems: "
                               "a clearly deformed face, extra arms or heads, a badly mangled hand in the foreground, readable text, or "
-                              "frightening/inappropriate content. Small imperfections are fine; most images should pass.", modo="ruins")
+                              "frightening/inappropriate content, or Jesus shown in a disrespectful, romantic or ambiguous way, with blood or wounds. "
+                              "Small imperfections are fine; most images should pass.", modo="ruins")
     partes = [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(Path(a).read_bytes()).decode()}} for a in arquivos]
     partes.append({"text": f"You are checking {len(arquivos)} images (in order, index 0..{len(arquivos) - 1}) for a Christian prayer video. "
                            "List ONLY the indexes of images with SEVERE, obvious problems a viewer would notice at once: a clearly deformed face, "
-                           "extra arms or heads, a badly mangled hand in the foreground, readable text or letters, or frightening/inappropriate content. "
+                           "extra arms or heads, a badly mangled hand in the foreground, readable text or letters, or frightening/inappropriate content, or Jesus shown in a disrespectful, romantic or ambiguous way, with blood or wounds. "
                            "Small imperfections are fine — most images should pass. "
                            'Return JSON only: {"ruins": [indexes]}'})
     corpo = {"contents": [{"role": "user", "parts": partes}],
