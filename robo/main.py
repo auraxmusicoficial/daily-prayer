@@ -10,7 +10,7 @@ import render, roteiro, trilha, voz
 from youtube import ja_agendado
 
 HORARIOS = {"manha": "09:00", "tarde": "14:00", "noite": "22:00"}   # horário de Brasília (= 7h, 12h e 20h em Nova York)
-FIXAS = "#prayer #god #jesus #faith"
+FIXAS = "#prayer #faith #christian"
 
 
 def avisar(msg):
@@ -23,12 +23,12 @@ def avisar(msg):
             print("ntfy falhou:", e)
 
 
-CALMOS = {"manha": ["sunrise clouds", "morning light forest", "praying hands", "light rays clouds", "dove flying", "sunrise field"],
-          "tarde": ["sunlight clouds", "praying hands", "wheat field sun", "light rays", "dove flying", "bible reading"],
-          "noite": ["candle flame", "starry sky", "moon clouds night", "candle light", "night sky stars", "praying hands candle"]}
+CALMOS = {"manha": ["coffee window morning", "bible reading", "sunrise lake", "walking country road", "journal writing", "praying hands"],
+          "tarde": ["bible reading", "rain window", "walking field", "praying hands", "quiet room light", "couple holding hands"],
+          "noite": ["candle bible", "night window rain", "candle flame", "praying hands candle", "lamp night reading", "starry sky"]}
 
 
-def videos_banco(periodo, pasta, rnd, n=2):
+def videos_banco(periodo, pasta, rnd, n=4):
     """2 vídeos curtos do Pixabay, sem gente (céu, vela, mãos orando...), que ainda não usamos."""
     import longa
     pasta.mkdir(parents=True, exist_ok=True)
@@ -40,9 +40,9 @@ def videos_banco(periodo, pasta, rnd, n=2):
                 continue
             if all(c["id"] != h["id"] for c in cands):
                 cands.append({"id": h["id"], "url": v["url"], "thumb": h["videos"]["medium"].get("thumbnail") or v.get("thumbnail")})
-        if len(cands) >= 8:
+        if len(cands) >= 12:
             break
-    bons = longa.aprovar(cands[:8], pasta)   # o Gemini olha as miniaturas (sem quarto escuro, texto, coisa fora do tema)
+    bons = longa.aprovar(cands[:12], pasta)   # o Gemini olha as miniaturas (sem quarto escuro, texto, coisa fora do tema)
     achados = []
     for c in bons[:n]:
         arq = pasta / f"banco{len(achados)}.mp4"
@@ -82,9 +82,9 @@ def um_short(periodo, data, publicar=True):
     if quando < datetime.now(BRT) + timedelta(minutes=20):
         quando = datetime.now(BRT) + timedelta(minutes=25)
     tags_hash = " ".join(h if h.startswith("#") else "#" + h for h in r.get("hashtags", []))
-    titulo = f"{r['titulo']} 🙏 {FIXAS}"[:100]
-    desc = (f"{r.get('descricao', '')}\n\n🙏 Write your name and the name of someone you want to bless in the comments.\n"
-            f"👍 Like and share this prayer with someone who needs it.\n🔔 Subscribe to receive a new prayer every day.\n\n"
+    titulo = f"{r['titulo']} ✨ {FIXAS}"[:100]
+    desc = (f"{r.get('descricao', '')}\n\n✨ Share your name and your prayer request in the comments, we'll pray with you.\n"
+            f"🤍 Send this to someone who needs it today.\n🔔 Subscribe for a daily moment with God.\n\n"
             f"📖 {r.get('versiculo_ref', '')}\n\nIllustrative images created with the help of artificial intelligence.\n\n{tags_hash} {FIXAS}")
     tags = ["prayer", "prayer for today", "god", "jesus", "faith", r["tema"], r.get("nome_oracao", "").lower(),
             {"manha": "morning prayer", "tarde": "afternoon prayer", "noite": "night prayer"}[periodo], "fathers embrace"]

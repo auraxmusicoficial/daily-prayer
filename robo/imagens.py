@@ -9,13 +9,17 @@ from ia import gerar
 
 MODELO = "@cf/black-forest-labs/flux-2-klein-4b"
 REF = RAIZ / "assets" / "referencia_jesus.jpg"
-JESUS = ("Jesus Christ (kind serene face, warm brown eyes, shoulder-length wavy brown hair, short neat beard, "
-         "white linen robe with a beige mantle)")
-ESTILO = ("cinematic biblical painting, realistic oil painting style, soft warm light, gentle volumetric light rays, peaceful and "
-          "reverent mood, rich detail, natural correct hands and faces, vertical 9:16 composition, no text, no letters, no "
-          "signature, no watermark, no halo ring, no modern objects")
-LUZ = {"manha": "early morning golden sunrise light", "tarde": "bright warm afternoon sunlight",
-       "noite": "night scene, soft moonlight, starry sky and warm candle or lamp light"}
+JESUS = ("Jesus Christ (kind serene face, warm brown eyes, shoulder-length wavy brown hair, short neat beard, simple white robe)")
+# identity of Father's Embrace (06/12/2026): "devotional moment" — realistic cinematic PHOTO of quiet moments with God, calm and cozy
+ESTILO = ("photorealistic cinematic photograph, quiet intimate moment, natural textures, shot on a 35mm lens, shallow depth of field, soft "
+          "window light or candle light, muted calm colors with gentle blue and warm tones, peaceful, correct hands and faces, vertical "
+          "9:16 composition, no text, no letters, no watermark, not a painting, not a drawing, not an illustration")
+LUZ = {"manha": "soft morning window light", "tarde": "calm overcast afternoon light", "noite": "night, candle light and a small lamp"}
+GUIA = """- Show QUIET DEVOTIONAL MOMENTS of everyday American life, matching the prayer: hands resting on an open Bible with a cup of coffee
+  at sunrise, a person praying by a rainy window, a woman journaling her prayers, a man kneeling by his bed at night, a walk on a quiet
+  country road at dawn, a lit candle beside a Bible, a couple holding hands in prayer at the kitchen table.
+- At most ONE scene shows JESUS (write the word JESUS), always realistic and gentle; all others are real people and places.
+- Scene 1 is a calm, beautiful close-up of hands praying over an open Bible or a person praying (it becomes the thumbnail)."""
 
 
 def disponivel():
@@ -26,12 +30,8 @@ def cenas(r, n=7):
     """Pede à IA as cenas que combinam com a oração (em inglês, para o Flux)."""
     pedido = f"""This is a Christian prayer video (English). Theme: {r['tema']}. Time of day: {r['periodo']}.
 Prayer text: {r['texto'][:1800]}
-Describe {n} DIFFERENT painting scenes that follow the prayer from start to end. Rules:
-- Exactly {n - 2} scenes show Jesus Christ (write the word JESUS in them): comforting, blessing, praying, walking with people,
-  welcoming with open arms, laying a hand on a shoulder, with families, children, elderly, workers — matching what the prayer says.
-- 2 scenes WITHOUT Jesus: symbolic and calm (e.g. hands praying with light, open door with light, sunrise over fields, a dove,
-  a lit candle, a peaceful home, a calm lake), matching the theme.
-- Scene 1 must be a beautiful close, welcoming portrait of Jesus looking at the viewer (it becomes the thumbnail).
+Describe {n} DIFFERENT realistic photo scenes that follow the prayer from start to end. Rules:
+{GUIA.format(n_j=n - 2)}
 - Reverent and hopeful. No crucifixion, no blood, no sadness exaggerated, no crowds bigger than 6 people.
 - Each scene: one sentence in English, concrete (who, where, action, light).
 - For each scene, "inicio" = the first 3 to 5 words (copied EXACTLY, in English) of the prayer sentence where this scene

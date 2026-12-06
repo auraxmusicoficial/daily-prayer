@@ -47,7 +47,7 @@ DESTAQUE = set("deus jesus senhor pai cristo paz amor fé fe cura vida família 
                "healing life family miracle protection blessing hope strength sanidad".split())
 
 
-def pedacos(f, n=4, maxc=24):
+def pedacos(f, n=4, maxc=16):
     """Quebra a frase em pedaços de até ~4 palavras para a legenda."""
     out, atual = [], []
     for w in f.split():
@@ -64,7 +64,7 @@ def colorir(x):
     res = []
     for w in ass_txt(x).split():
         base = re.sub(r"[^\wÀ-ÿ]", "", w).lower()
-        res.append("{\\c&H3CD2FF&}" + w + "{\\c&HFFFFFF&}" if base in DESTAQUE else w)
+        res.append("{\\c&HFFD7BE&}" + w + "{\\c&HFFFFFF&}" if base in DESTAQUE else w)
     return " ".join(res).upper()
 
 
@@ -74,12 +74,12 @@ def legenda_ass(r, dur_voz, total, saida):
          "[V4+ Styles]",
          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, "
          "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-         "Style: Leg,Lora,94,&H00FFFFFF,&H00FFFFFF,&H00201000,&H96000000,1,0,0,0,100,100,0,0,1,5,4,5,70,70,0,1",
-         "Style: Ref,Lora,54,&H0080D8FF,&H0080D8FF,&H00201000,&H96000000,0,1,0,0,100,100,1,0,1,2,3,8,80,80,170,1",
-         "Style: Fra,Lora,66,&H00FFFFFF,&H00FFFFFF,&H00201000,&H96000000,1,1,0,0,100,100,0,0,1,3,3,8,90,90,240,1",
-         "Style: Tit,Lora,96,&H00FFFFFF,&H00FFFFFF,&H00201000,&H96000000,1,0,0,0,100,100,1,0,1,4,5,5,80,80,0,1",
-         "Style: Dat,Lora,54,&H0080D8FF,&H0080D8FF,&H00201000,&H96000000,1,0,0,0,100,100,2,0,1,3,3,5,80,80,0,1",
-         "Style: Fim,Lora,74,&H0080D8FF,&H0080D8FF,&H00201000,&H96000000,1,0,0,0,100,100,0,0,1,3,4,5,90,90,0,1", "",
+         "Style: Leg,Playfair Display Bold,88,&H00FFFFFF,&H00FFFFFF,&H00201000,&H96000000,0,0,0,0,100,100,0,0,1,5,4,5,70,70,0,1",
+         "Style: Ref,Playfair Display Bold,54,&H00FFD7BE,&H00FFD7BE,&H00201000,&H96000000,0,1,0,0,100,100,1,0,1,2,3,8,80,80,170,1",
+         "Style: Fra,Playfair Display Bold,66,&H00FFFFFF,&H00FFFFFF,&H00201000,&H96000000,0,1,0,0,100,100,0,0,1,3,3,8,90,90,240,1",
+         "Style: Tit,Playfair Display Bold,96,&H00FFFFFF,&H00FFFFFF,&H00201000,&H96000000,0,0,0,0,100,100,1,0,1,4,5,5,80,80,0,1",
+         "Style: Dat,Playfair Display Bold,54,&H00FFD7BE,&H00FFD7BE,&H00201000,&H96000000,0,0,0,0,100,100,2,0,1,3,3,5,80,80,0,1",
+         "Style: Fim,Playfair Display Bold,74,&H00FFD7BE,&H00FFD7BE,&H00201000,&H96000000,0,0,0,0,100,100,0,0,1,3,4,5,90,90,0,1", "",
          "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     L.append(f"Dialogue: 1,{t(0.3)},{t(total)},Ref,,0,0,0,,{{\\fad(800,600)}}{ass_txt(r.get('versiculo_ref', ''))}")
     L.append(f"Dialogue: 3,{t(0)},{t(2.8)},Tit,,0,0,0,,{{\\pos(540,820)\\fad(0,500)}}{ass_txt(r.get('titulo', '').upper())}")
@@ -108,7 +108,7 @@ def luz(saida):
         a = int(150 * (i / 40) ** 2)
         d.rectangle((i * 12, i * 20, W - i * 12, H - i * 20), outline=(0, 0, 0, max(0, 150 - a)), width=14)
     g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dg = ImageDraw.Draw(g)
-    dg.ellipse((-300, -500, 900, 700), fill=(255, 200, 120, 45))        # luz vinda do alto
+    dg.ellipse((-300, -500, 900, 700), fill=(170, 195, 255, 38))        # luz vinda do alto
     dg.rectangle((0, 1000, W, H), fill=(0, 0, 0, 90))                    # base mais escura p/ legenda
     g = g.filter(ImageFilter.GaussianBlur(160))
     img = Image.alpha_composite(img.filter(ImageFilter.GaussianBlur(30)), g)
@@ -161,7 +161,7 @@ def capa(r, imagem, saida):
     ds.rectangle((0, H - 900, W, H), fill=(0, 0, 0, 175)); ds.rectangle((0, 0, W, 260), fill=(0, 0, 0, 90))
     im = Image.alpha_composite(im.convert("RGBA"), sombra.filter(ImageFilter.GaussianBlur(90))).convert("RGBA")
     d = ImageDraw.Draw(im)
-    fonte = str(Path(FONTES) / "Lora-Variable.ttf")
+    fonte = str(Path(FONTES) / "PlayfairDisplay-Bold.ttf")
 
     def F(tam, peso=700):
         f = ImageFont.truetype(fonte, tam)
@@ -170,10 +170,10 @@ def capa(r, imagem, saida):
         except Exception:
             pass
         return f
-    ouro, branco, escuro = (255, 214, 120), (255, 255, 255), (30, 15, 0)
+    ouro, branco, escuro = (190, 215, 255), (255, 255, 255), (20, 12, 5)
     rotulo = {"manha": "MORNING PRAYER", "tarde": "AFTERNOON PRAYER", "noite": "NIGHT PRAYER"}.get(r.get("periodo"), "PRAYER OF THE DAY")
     f1 = F(54); w1 = d.textlength(rotulo, font=f1)
-    d.rounded_rectangle(((W - w1) / 2 - 40, 120, (W + w1) / 2 + 40, 210), radius=45, fill=(255, 214, 120, 235))
+    d.rounded_rectangle(((W - w1) / 2 - 40, 120, (W + w1) / 2 + 40, 210), radius=45, fill=(190, 215, 255, 235))
     d.text(((W - w1) / 2, 132), rotulo, font=f1, fill=escuro)
     tam = 132; f2 = F(tam); linhas, atual = [], ""
     for p in r["titulo"].upper().split():
@@ -230,7 +230,7 @@ def montar_3d(r, imagens, voz, musica, saida, tmp, dv, total):
     trechos = []   # (tipo, origem, início)
     for i, im in enumerate(imagens):
         a, b = marcas[i], marcas[i + 1]
-        if videos and i in (2, 4) and b - a >= 7:
+        if videos and i >= 1 and b - a >= 6:   # metade da cena vira vídeo real do banco
             meio = a + (b - a) * 0.55
             trechos += [("img", im, a), ("vid", videos.pop(0), meio)]
         else:

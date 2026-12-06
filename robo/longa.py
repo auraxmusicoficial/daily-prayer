@@ -13,10 +13,10 @@ HORA = "21:00"   # Brasília (= 19h em Nova York)
 PROIBIDO = re.compile(r"christmas|xmas|nativity|santa|ornament|halloween|easter egg|bunny|blood|zombie|skull|horror|statue of "
                       r"liberty|toy|figurine|lego|cartoon|anime|money|bitcoin|politic|flag|text|quote|typography|card|banner", re.I)
 # (as imagens escuras/assustadoras e as com cidade/prédios saem pela conferência do Gemini)
-BUSCAS_VID = ["jesus", "jesus christ", "jesus walking", "praying hands", "pray", "cross sunrise", "heaven light", "god light clouds",
-              "worship", "bible", "candle light", "sunrise clouds", "dove flying", "peaceful nature light", "church light"]
-BUSCAS_IMG = ["jesus", "jesus christ", "jesus praying", "jesus light", "jesus shepherd", "jesus heaven", "praying hands light",
-              "cross sunset", "bible light", "heaven clouds light"]
+BUSCAS_VID = ["bible reading", "praying hands", "coffee morning window", "candle flame", "rain window", "walking country road",
+              "sunrise lake", "journal writing", "church light", "quiet nature morning", "starry sky", "worship hands"]
+BUSCAS_IMG = ["bible coffee", "praying hands bible", "woman praying", "man praying", "candle bible", "church interior light",
+              "sunrise lake", "country road morning", "open bible", "rain window"]
 SECOES = [("Opening", "welcome, present the prayer, ask for names in the comments"),
           ("For your life", "giving your life, heart and worries to God"),
           ("For your family", "protection and unity of the family, children, home"),
@@ -29,7 +29,7 @@ SECOES = [("Opening", "welcome, present the prayer, ask for names in the comment
 def pixabay(tipo, q, pagina=1):
     k = os.environ["PIXABAY_KEY"]
     base = "https://pixabay.com/api/videos/" if tipo == "video" else "https://pixabay.com/api/"
-    extra = "" if tipo == "video" else "&orientation=horizontal&min_width=1920&image_type=all"
+    extra = "" if tipo == "video" else "&orientation=horizontal&min_width=1920&image_type=photo"
     url = f"{base}?key={k}&q={urllib.parse.quote(q)}&per_page=60&page={pagina}&safesearch=true{extra}"
     return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60)).get("hits", [])
 
@@ -79,7 +79,7 @@ def aprovar(itens, pasta):
                 arqs.append(f)
         ok = visao.escolher(arqs, "These thumbnails are candidates for a calm Christian prayer video. Approve only beautiful, reverent "
                             "images that fit (Jesus, prayer, light, cross, heaven, peaceful nature, Bible, candles). Reject: dark or sad/scary "
-                            "faces, crown of thorns close-ups, city buildings, double exposures, written text or watermarks, Christmas or "
+                            "faces, crown of thorns close-ups, city buildings, drawings, paintings, cartoons or 3D renders, double exposures, written text or watermarks, Christmas or "
                             "nativity toys, scary or bloody, low quality, unrelated.", modo="ok")
         return [itens[i] for i in ok]
     partes = []
@@ -91,7 +91,7 @@ def aprovar(itens, pasta):
             partes.append({"text": f"[{i}: sem miniatura]"})
     partes.append({"text": f"These {len(itens)} thumbnails (index 0..{len(itens) - 1}, in order) are candidates for a calm Christian prayer "
                            "video. Approve only beautiful, reverent images that fit (Jesus, prayer, light, cross, heaven, peaceful nature, Bible, "
-                           "candles). Reject: dark or sad/scary faces, crown of thorns close-ups, city buildings, double exposures, written text/watermarks, Christmas/nativity toys, scary or bloody, low quality, unrelated. "
+                           "candles). Reject: dark or sad/scary faces, crown of thorns close-ups, city buildings, drawings, paintings, cartoons or 3D renders, double exposures, written text/watermarks, Christmas/nativity toys, scary or bloody, low quality, unrelated. "
                            'Return JSON only: {"ok": [indexes]}'})
     corpo = {"contents": [{"role": "user", "parts": partes}],
              "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json", "mediaResolution": "MEDIA_RESOLUTION_LOW"}}
@@ -151,7 +151,7 @@ def legendas(secoes_t, saida):
         return f"{int(s // 3600)}:{int(s % 3600 // 60):02d}:{s % 60:05.2f}"
     linhas = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "", "[V4+ Styles]",
               "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV",
-              "Style: L,Lora,62,&H00FFFFFF,&H00301808,&H64000000,1,0,1,3,1,2,160,160,70", "", "[Events]",
+              "Style: L,Playfair Display Bold,62,&H00FFFFFF,&H00301808,&H64000000,0,0,1,3,1,2,160,160,70", "", "[Events]",
               "Format: Layer, Start, End, Style, Text"]
     for ini, d, texto in secoes_t:
         fs = [f.strip() for f in re.split(r"(?<=[.!?…])\s+", texto.replace("...", "…")) if f.strip()]
@@ -173,14 +173,13 @@ def legendas(secoes_t, saida):
 
 
 def fundo_capa(saida):
-    """Fundo da capa criado pela IA (Cloudflare): Jesus sereno à direita, luz dourada, espaço livre à esquerda para o texto."""
+    """Fundo da capa criado pela IA (Cloudflare): foto realista no estilo do canal, com espaço livre para o texto."""
     import base64
     if not (os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN")):
         return None
-    prompt = ("Jesus Christ with a kind serene face, shoulder-length wavy brown hair, short beard, white robe and beige mantle, "
-              "looking gently at the viewer with an open hand of blessing, standing on the RIGHT third of the image, warm golden sunset "
-              "light behind him, soft glowing clouds, the LEFT half of the image is calm soft sky with no people, cinematic realistic oil "
-              "painting, high detail, correct hands, no text, no letters, no halo ring")
+    prompt = ("photorealistic cinematic photograph of hands resting on an open Bible on a wooden table, a lit candle and a cup of coffee "
+              "beside it, soft window light at dawn, calm muted blue and warm tones, cozy and peaceful, the scene on the LEFT half of the "
+              "image, dark calm space on the right half, shallow depth of field, no text, no letters, not a painting")
     url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/@cf/black-forest-labs/flux-2-klein-4b"
     for tent in range(2):
         out = subprocess.run(["curl", "-sS", "--max-time", "150", url, "-H", f"Authorization: Bearer {os.environ['CF_API_TOKEN']}",
@@ -196,30 +195,21 @@ def fundo_capa(saida):
 
 
 def capa(r, imagem, saida):
-    """Capa 1280x720: Jesus à direita (IA), faixa escura à esquerda, NOME DA ORAÇÃO grande em dourado, minutos e data."""
-    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    """Capa 1280x720 do Father's Embrace: foto devocional realista à esquerda, texto elegante à direita sobre fundo escuro."""
+    from PIL import Image, ImageDraw, ImageFont
     CW, CH = 1280, 720
     fundo = fundo_capa(Path(saida).with_name("fundo_capa.jpg")) or imagem
     im = Image.open(fundo).convert("RGB")
     esc = max(CW / im.width, CH / im.height); im = im.resize((int(im.width * esc) + 1, int(im.height * esc) + 1))
     im = im.crop(((im.width - CW) // 2, (im.height - CH) // 2, (im.width - CW) // 2 + CW, (im.height - CH) // 2 + CH)).convert("RGBA")
     sombra = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); ds = ImageDraw.Draw(sombra)
-    for x in range(CW):   # escuro à esquerda, sumindo até o meio
-        a = int(205 * max(0.0, 1 - x / (CW * 0.62)) ** 1.2)
-        ds.line([(x, 0), (x, CH)], fill=(10, 6, 2, a))
+    for x in range(CW):
+        a = int(220 * max(0.0, (x - CW * 0.38) / (CW * 0.62)) ** 1.1)
+        ds.line([(x, 0), (x, CH)], fill=(8, 12, 22, a))
     im = Image.alpha_composite(im, sombra).convert("RGB")
-    d = ImageDraw.Draw(im); fonte = str(Path(FONTES) / "Lora-Variable.ttf")
-
-    def F(tam, peso=700):
-        f = ImageFont.truetype(fonte, tam)
-        try:
-            f.set_variation_by_axes([peso])
-        except Exception:
-            pass
-        return f
-    ouro, branco, escuro = (255, 214, 120), (255, 255, 255), (25, 12, 0)
-    nome = r["nome_oracao"].upper()
-    tam = 96; f1 = F(tam); larg = 640
+    d = ImageDraw.Draw(im); fonte = str(Path(FONTES) / "PlayfairDisplay-Bold.ttf")
+    azul, branco, escuro = (190, 215, 255), (255, 255, 255), (8, 12, 22)
+    nome = r["nome_oracao"]; tam = 84; f1 = ImageFont.truetype(fonte, tam); x0 = 640; larg = CW - x0 - 60
     while True:
         linhas, atual = [], ""
         for w in nome.split():
@@ -228,18 +218,18 @@ def capa(r, imagem, saida):
             else:
                 atual = (atual + " " + w).strip()
         linhas.append(atual)
-        if len(linhas) <= 3 or tam <= 66:
+        if len(linhas) <= 3 or tam <= 56:
             break
-        tam -= 8; f1 = F(tam)
-    f0 = F(40, 600); d.text((60, 150), "POWERFUL PRAYER", font=f0, fill=branco, stroke_width=2, stroke_fill=escuro)
-    y = 210
+        tam -= 6; f1 = ImageFont.truetype(fonte, tam)
+    f0 = ImageFont.truetype(fonte, 34); d.text((x0, 170), "A QUIET MOMENT WITH GOD", font=f0, fill=azul)
+    y = 230
     for l in linhas:
-        d.text((60, y), l, font=f1, fill=ouro, stroke_width=4, stroke_fill=escuro); y += tam + 10
+        d.text((x0, y), l, font=f1, fill=branco, stroke_width=2, stroke_fill=escuro); y += tam + 6
     mins = round(r.get("_minutos") or 12)
-    f2 = F(46, 700); d.rounded_rectangle((60, y + 18, 60 + d.textlength(f"{mins} MINUTES WITH GOD", font=f2) + 36, y + 84), radius=14, fill=(255, 214, 120))
-    d.text((78, y + 26), f"{mins} MINUTES WITH GOD", font=f2, fill=escuro)
+    d.line((x0, y + 26, x0 + 120, y + 26), fill=azul, width=4)
+    f2 = ImageFont.truetype(fonte, 40); d.text((x0, y + 44), f"{mins}-Minute Prayer", font=f2, fill=azul)
     from render import data_extenso
-    f3 = F(34, 600); d.text((60, CH - 80), data_extenso(r.get("data")) + "  •  Father's Embrace", font=f3, fill=branco, stroke_width=2, stroke_fill=escuro)
+    f3 = ImageFont.truetype(fonte, 26); d.text((x0, CH - 70), data_extenso(r.get("data")) + "  •  Father's Embrace", font=f3, fill=branco)
     im.save(saida, quality=92)
 
 
