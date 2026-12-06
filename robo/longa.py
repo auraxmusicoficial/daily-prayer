@@ -172,32 +172,75 @@ def legendas(secoes_t, saida):
     Path(saida).write_text("\n".join(linhas), encoding="utf-8")
 
 
+def fundo_capa(saida):
+    """Fundo da capa criado pela IA (Cloudflare): Jesus sereno à direita, luz dourada, espaço livre à esquerda para o texto."""
+    import base64
+    if not (os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN")):
+        return None
+    prompt = ("Jesus Christ with a kind serene face, shoulder-length wavy brown hair, short beard, white robe and beige mantle, "
+              "looking gently at the viewer with an open hand of blessing, standing on the RIGHT third of the image, warm golden sunset "
+              "light behind him, soft glowing clouds, the LEFT half of the image is calm soft sky with no people, cinematic realistic oil "
+              "painting, high detail, correct hands, no text, no letters, no halo ring")
+    url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/@cf/black-forest-labs/flux-2-klein-4b"
+    for tent in range(2):
+        out = subprocess.run(["curl", "-sS", "--max-time", "150", url, "-H", f"Authorization: Bearer {os.environ['CF_API_TOKEN']}",
+                              "-F", f"prompt={prompt}", "-F", "width=1344", "-F", "height=768", "-F", f"seed={random.randint(1, 99999)}"],
+                             capture_output=True, text=True).stdout
+        try:
+            img = (json.loads(out).get("result") or {}).get("image")
+            if img:
+                Path(saida).write_bytes(base64.b64decode(img)); return saida
+        except Exception:
+            pass
+    return None
+
+
 def capa(r, imagem, saida):
+    """Capa 1280x720: Jesus à direita (IA), faixa escura à esquerda, NOME DA ORAÇÃO grande em dourado, minutos e data."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
-    im = Image.open(imagem).convert("RGB"); CW, CH = 1280, 720
+    CW, CH = 1280, 720
+    fundo = fundo_capa(Path(saida).with_name("fundo_capa.jpg")) or imagem
+    im = Image.open(fundo).convert("RGB")
     esc = max(CW / im.width, CH / im.height); im = im.resize((int(im.width * esc) + 1, int(im.height * esc) + 1))
-    im = im.crop(((im.width - CW) // 2, (im.height - CH) // 2, (im.width - CW) // 2 + CW, (im.height - CH) // 2 + CH))
-    sombra = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); ImageDraw.Draw(sombra).rectangle((0, CH - 330, CW, CH), fill=(0, 0, 0, 170))
-    im = Image.alpha_composite(im.convert("RGBA"), sombra.filter(ImageFilter.GaussianBlur(50))).convert("RGB")
+    im = im.crop(((im.width - CW) // 2, (im.height - CH) // 2, (im.width - CW) // 2 + CW, (im.height - CH) // 2 + CH)).convert("RGBA")
+    sombra = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); ds = ImageDraw.Draw(sombra)
+    for x in range(CW):   # escuro à esquerda, sumindo até o meio
+        a = int(205 * max(0.0, 1 - x / (CW * 0.62)) ** 1.2)
+        ds.line([(x, 0), (x, CH)], fill=(10, 6, 2, a))
+    im = Image.alpha_composite(im, sombra).convert("RGB")
     d = ImageDraw.Draw(im); fonte = str(Path(FONTES) / "Lora-Variable.ttf")
-    f = ImageFont.truetype(fonte, 92)
-    try:
-        f.set_variation_by_axes([700])
-    except Exception:
-        pass
-    txt = r["nome_oracao"].upper(); palavras = txt.split(); linhas, atual = [], ""
-    for p in palavras:
-        if d.textlength((atual + " " + p).strip(), font=f) > CW - 100 and atual:
-            linhas.append(atual); atual = p
-        else:
-            atual = (atual + " " + p).strip()
-    linhas.append(atual); y = CH - 130 - len(linhas) * 104
+
+    def F(tam, peso=700):
+        f = ImageFont.truetype(fonte, tam)
+        try:
+            f.set_variation_by_axes([peso])
+        except Exception:
+            pass
+        return f
+    ouro, branco, escuro = (255, 214, 120), (255, 255, 255), (25, 12, 0)
+    nome = r["nome_oracao"].upper()
+    tam = 96; f1 = F(tam); larg = 640
+    while True:
+        linhas, atual = [], ""
+        for w in nome.split():
+            if d.textlength((atual + " " + w).strip(), font=f1) > larg and atual:
+                linhas.append(atual); atual = w
+            else:
+                atual = (atual + " " + w).strip()
+        linhas.append(atual)
+        if len(linhas) <= 3 or tam <= 66:
+            break
+        tam -= 8; f1 = F(tam)
+    f0 = F(40, 600); d.text((60, 150), "POWERFUL PRAYER", font=f0, fill=branco, stroke_width=2, stroke_fill=escuro)
+    y = 210
     for l in linhas:
-        d.text(((CW - d.textlength(l, font=f)) / 2, y), l, font=f, fill=(255, 225, 140), stroke_width=5, stroke_fill=(30, 15, 0)); y += 104
+        d.text((60, y), l, font=f1, fill=ouro, stroke_width=4, stroke_fill=escuro); y += tam + 10
+    mins = round(r.get("_minutos") or 12)
+    f2 = F(46, 700); d.rounded_rectangle((60, y + 18, 60 + d.textlength(f"{mins} MINUTES WITH GOD", font=f2) + 36, y + 84), radius=14, fill=(255, 214, 120))
+    d.text((78, y + 26), f"{mins} MINUTES WITH GOD", font=f2, fill=escuro)
     from render import data_extenso
-    f2 = ImageFont.truetype(fonte, 46); dt = data_extenso(r.get("data")) + "  •  Father's Embrace"
-    d.text(((CW - d.textlength(dt, font=f2)) / 2, y + 12), dt, font=f2, fill=(255, 255, 255), stroke_width=3, stroke_fill=(30, 15, 0))
-    im.save(saida, quality=90)
+    f3 = F(34, 600); d.text((60, CH - 80), data_extenso(r.get("data")) + "  •  Father's Embrace", font=f3, fill=branco, stroke_width=2, stroke_fill=escuro)
+    im.save(saida, quality=92)
 
 
 def segmento_video(v, saida, seg):
@@ -301,6 +344,7 @@ def main():
     run(["ffmpeg", "-y", "-v", "error", *ent, "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{total:.2f}",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-g", "60", "-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "aac", "-b:a", "160k",
          "-movflags", "+faststart", video])
+    r["_minutos"] = dur(video) / 60
     capa(r, capa_img or (tmp / "img1.jpg"), pasta / "capa.jpg")
     print(f"ok longa: {r['titulo']} ({dur(video) / 60:.1f} min)")
     if teste:
