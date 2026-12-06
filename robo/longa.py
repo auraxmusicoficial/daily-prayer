@@ -126,7 +126,10 @@ def roteiro(rnd):
         if i == 0:
             extra = "Say the prayer name at the start and ask them to write in the comments their name and the name of someone they want to bless. "
         if i == len(SECOES) - 1:
-            extra = "End with Amen and ask them to share and subscribe to the channel. "
+            extra = ("End with Amen and ask them to share and subscribe to the channel. The LAST sentence must invite them to keep praying "
+                     "right now with the next prayer on the channel, shown on the screen (e.g. 'and don't leave just yet... the next prayer is "
+                     "right here on your screen, so we can keep praying together'). NEVER end with 'goodbye', 'see you next time', 'see you "
+                     "tomorrow' or 'thanks for watching'. ")
         pedido = (base + f"\nWrite NOW only the part \"{sec}\" ({foco}). {extra}Continue naturally from where it stopped "
                   f"(end of the previous part: \"{anterior[-300:]}\"). Quote ONE Bible verse in your own words with the reference IN WORDS "
                   "(e.g. 'as Psalm ninety-one says'), different from the previous parts. WRITE BETWEEN 230 AND 270 WORDS. "
