@@ -1,6 +1,6 @@
 """Script of the prayer (free AI: Groq). American English.
 Formato que fazia o canal crescer: oração direcionada a quem assiste, gentil, pedindo o nome de alguém nos comentários."""
-import json, random
+import json, random, re
 from comum import EST, ler, salvar
 from ia import gerar
 
@@ -20,78 +20,107 @@ NOITE = [("Prayer for Peaceful Sleep", "restful sleep"), ("Night Prayer", "givin
          ("Prayer to Calm the Mind", "peace of mind before sleep"), ("Night Prayer for Protection", "protection through the night")]
 PERIODO = {"manha": ("this morning", "good morning"), "tarde": ("this afternoon", "good afternoon"), "noite": ("tonight", "good evening")}
 
-SISTEMA = """You write prayers for the Christian channel "Father's Embrace" (Shorts of ~1min45), in natural AMERICAN ENGLISH.
+SISTEMA = """You write short prayer videos (Shorts of 40 to 50 seconds) for the Christian channel "Father's Embrace", in natural AMERICAN ENGLISH.
 The speaker is a NARRATOR who prays for the viewer (NEVER speak as if you were Jesus or God in the first person).
-Tone: gentle, warm, reverent; never aggressive, never absolute promises of healing or money, no fear or guilt.
-Structure:
-1) START with a short DEVOTIONAL REFLECTION (2 or 3 sentences): open with a personal QUESTION to the viewer about a real struggle
-   (e.g. "Have you ever felt like you're carrying everything on your own?", "When was the last time you truly rested?"), then one
-   sentence of gentle truth about God. Change the question every video. Then say the NAME OF THE PRAYER and invite them to pray. Do NOT start with "Good morning/afternoon/evening";
-   a greeting may appear in the middle, naturally, and only the right one ({saudacao}).
-2) a short invitation to write in the comments THEIR NAME and the name of someone they want to bless;
-3) the prayer itself, speaking to God ("Lord...", "Father..."), personal and real (tiredness, worries, family, work),
-   quoting in your own words ONE Bible verse (reference IN WORDS, e.g. "as Psalm twenty-three says");
-4) "Amen";
-5) right after the Amen: "If this prayer speaks to you, type in the comments: '<PHRASE>'" (the PHRASE is short, 3 to 6 words, tied to the
-   theme, exactly the same as the frase_comentario field); then ask them to share it with someone who needs it and to SUBSCRIBE to receive
-   a prayer every day; the LAST sentence is comforting (e.g. "and remember: you are not walking alone").
-   NEVER end with "goodbye", "see you next time" or "thanks for watching".
-Short sentences with pauses (use ellipses ... ). No emojis in the spoken text. Write numbers in words."""
+Tone: gentle, warm, real, like a friend who prays for you; never aggressive, never promises of healing or money, no fear, no guilt,
+no pressure ("type amen or...", "if you scroll past...", "share or...") — that kind of manipulation is forbidden.
+Every video must feel handmade and different from the last one: specific details of real life, not generic church phrases.
+Rules:
+- The FIRST sentence is the hook: at most 10 words, speaks straight to the viewer's exact situation (e.g. "If your test results come tomorrow, stay one minute.").
+  Never open with "Have you ever", "Are you feeling", "Good morning/afternoon/evening".
+- Quote in your own words ONE Bible verse, with the reference IN WORDS (e.g. "as Psalm twenty-three says").
+- Short spoken sentences with pauses (use ellipses ... ). No emojis. Numbers in words.
+- End with "Amen" and then ONE short closing line with ONE call to action, the one given in the request. Never "goodbye", "thanks for watching".
+"""
+
+FORMATOS = {
+    "momento": "A prayer for ONE very specific moment: {x}. Name the moment in the first sentence, describe it with 1 or 2 concrete details "
+               "(what the person sees, holds or feels), then pray for exactly that.",
+    "versiculo": "Take ONE Bible verse that speaks to {x}. Say what it means in plain words with one image from everyday life, then a short prayer built on it.",
+    "pergunta": "Ask the viewer ONE honest question about {x} that people really want to answer in the comments (not yes/no), share one sentence of hope, "
+                "then pray briefly for everyone who will answer.",
+    "bencao": "Speak a blessing over the viewer for {x} (\"May you...\", \"I pray that...\"), concrete and warm, like someone laying a hand on their shoulder.",
+}
+MOMENTOS = ["the night before a job interview", "waiting for medical test results", "driving to a job you dread", "lying awake at three a.m.",
+            "right before a difficult conversation", "sitting in a hospital waiting room", "after an argument with someone you love",
+            "the night before surgery", "when the rent is due and the account is almost empty", "the first day at a new job",
+            "missing someone who passed away", "studying the night before an exam", "when your teenager stops talking to you",
+            "a lunch break on a terrible workday", "a Monday morning that already feels heavy", "caring for an aging parent",
+            "the end of a long night shift", "the first week in a new city", "folding laundry with a tired heart", "waiting for a phone call that matters",
+            "putting your kids to bed after a hard day", "sitting in the car before walking into the house", "a birthday that feels lonely",
+            "watching the bills on the kitchen table", "the drive home after bad news", "the first Christmas without someone",
+            "the busy days before Christmas", "a quiet December night", "the last days of the year", "starting the new year afraid"]
+TEMAS_CURTOS = ["anxiety", "loneliness", "a tired mother", "money worries", "a hard season in marriage", "your children", "healing", "starting over",
+                "overthinking", "burnout at work", "a broken heart", "protection for your home", "a big decision", "gratitude", "a child who walked away",
+                "rest", "fear of the future", "finding a job", "forgiveness", "hope in a dark season", "the peace of Christmas", "a new year"]
+CTAS = {"momento": ["invite them to write in the comments the moment they are facing, so others can pray too",
+                    "invite them to send this to the one person who is living this right now"],
+        "versiculo": ["invite them to save this verse for the day they need it", "invite them to write the verse in the comments to make it theirs"],
+        "pergunta": ["remind them to answer the question in the comments; we will pray for every answer"],
+        "bencao": ["invite them to follow the channel to receive tomorrow's blessing", "invite them to write their name in the comments to receive this blessing"]}
+PROIBIDO_TIT = re.compile(r"find (calm|peace|rest|comfort|strength)|this prayer is for you|with this prayer|pray this with me|in his arms", re.I)
+
+
+def _recentes():
+    return [p.get("titulo", "") for p in ler(EST / "publicacoes.json", [])[-20:]]
 
 
 def escolher_tema(periodo):
     usados = ler(EST / "temas_usados.json", [])
-    base = NOITE + [o for o in ORACIONES if "Fear" in o[0] or "Anxiety" in o[0] or "Alone" in o[0] or "Rest" in o[0]] if periodo == "noite" else ORACIONES
-    livres = [o for o in base if o[0] not in usados[-14:]] or base
-    nome, tema = random.choice(livres)
-    salvar(EST / "temas_usados.json", (usados + [nome])[-60:])
-    return nome, tema
+    fmts = [f for f in FORMATOS if f not in usados[-2:]] or list(FORMATOS)
+    fmt = random.choice(fmts)
+    base = MOMENTOS if fmt == "momento" else TEMAS_CURTOS
+    livres = [x for x in base if x not in usados[-30:]] or base
+    x = random.choice(livres)
+    salvar(EST / "temas_usados.json", (usados + [fmt, x])[-80:])
+    return fmt, x
 
 
-def criar(periodo="manha", tema=None, palavras=(240, 280)):
-    nome, tema = (tema, tema) if isinstance(tema, str) else (tema or escolher_tema(periodo))
-    quando, saudacao = PERIODO[periodo]
+def criar(periodo="manha", tema=None, palavras=(90, 118)):
+    fmt, x = tema if isinstance(tema, tuple) else escolher_tema(periodo)
+    quando, _ = PERIODO[periodo]
+    cta = random.choice(CTAS[fmt])
+    recentes = _recentes()
     aberturas = ler(EST / "aberturas.json", [])
-    pedido = f"""Prayer name: {nome}. Theme: {tema}. Time of day: {quando}.
-Write the SPOKEN text with {palavras[0]} to {palavras[1]} words (the video lasts ~1min45 with a calm voice).
-Do NOT repeat any of these recent openings: {json.dumps(aberturas[-10:], ensure_ascii=False)}
+    pedido = f"""FORMAT: {FORMATOS[fmt].format(x=x)}
+It will be published {quando}. Call to action at the end: {cta}.
+Write the SPOKEN text with {palavras[0]} to {palavras[1]} words (about 45 seconds).
+Do NOT repeat these recent openings: {json.dumps(aberturas[-10:], ensure_ascii=False)}
+The title must NOT look like these recent titles (different structure, different words): {json.dumps(recentes, ensure_ascii=False)}
 Answer only in JSON (all in English):
-{{"titulo": "a title that starts with a short relatable QUESTION and then the promise, 5 to 11 words, in the style of: 'Feeling Anxious Tonight? Pray This With Me', 'Carrying Too Much? This Prayer Is for You', 'Can't Sleep? Let's Give It to God Together'",
- "frase_comentario": "a short phrase of 3 to 6 words the viewer will type in the comments, tied to the theme, e.g. 'Lord, guide my steps', 'I receive Your healing, Amen'",
- "versiculo_ref": "ONLY with numbers, e.g. Psalm 23:1 or Philippians 4:7 (shown on screen)",
- "frase_tela": "the idea of the verse in up to 12 words, in your own words",
+{{"titulo": "4 to 9 words, specific to THIS video, curiosity or emotion, written like a real person would (no clickbait in capitals, no template)",
+ "frase_comentario": "if the call to action asks for a comment: what they will write (3 to 7 words); otherwise empty",
+ "tela_final": "the call to action for the screen, up to 7 words",
+ "versiculo_ref": "ONLY with numbers, e.g. Psalm 23:1",
+ "frase_tela": "the main idea in up to 10 words, in your own words",
  "texto": "spoken text",
- "descricao": "2 lines for the description, with the prayer name",
- "hashtags": ["#prayer", "#god", "#jesus", "... 5 to 7 total, including one with the prayer type"]}}"""
-    sistema = SISTEMA.replace("{saudacao}", saudacao)
-    errado = [x for p, (q, sd) in PERIODO.items() if p != periodo for x in (q, sd)]
-    usadas = {" ".join(a.lower().split()[:5]) for a in aberturas[-10:]}
-    primeiras = {a.lower().split()[0] for a in aberturas[-2:] if a.split()}
-    for tentativa in range(4):
-        r = json.loads(gerar(pedido, sistema=sistema, json_saida=True))
-        txt = r.get("texto", "").lower()
-        inicio = " ".join(txt.split()[:5])
-        problemas = []
-        if len(txt.split()) < palavras[0] - 15:
-            problemas.append(f"write AT LEAST {palavras[0]} words")
-        if any(e in txt for e in errado):
-            problemas.append("do not use the greeting of another time of day")
-        if txt.startswith(("good morning", "good afternoon", "good evening", "good night")) or inicio in usadas:
-            problemas.append("start in a NEW way, tied to the theme, without 'good morning'")
-        if "name" not in txt:
-            problemas.append("ask for their name and the name of someone they want to bless")
-        if "subscrib" not in txt[-400:]:
-            problemas.append("at the end ask them to subscribe to the channel")
-        fc = (r.get("frase_comentario") or "").lower().strip(" '\"“”.")
-        if not fc or fc[:12] not in txt[-600:]:
-            problemas.append("missing: after the Amen, 'If this prayer speaks to you, type in the comments:' with the frase_comentario")
+ "descricao": "2 lines for the description",
+ "hashtags": ["#prayer", "... 4 to 6 total, specific to the theme"]}}"""
+    for tentativa in range(5):
+        r = json.loads(gerar(pedido, sistema=SISTEMA, json_saida=True))
+        txt = r.get("texto", "").strip(); low = txt.lower(); tit = r.get("titulo", "")
+        n = len(txt.split()); problemas = []
+        if n < palavras[0] - 8 or n > palavras[1] + 12:
+            problemas.append(f"the spoken text must have {palavras[0]} to {palavras[1]} words (it has {n})")
+        primeira = re.split(r"(?<=[.!?…])\s", txt)[0]
+        if len(primeira.split()) > 12 or low.startswith(("have you ever", "are you feeling", "good morning", "good afternoon", "good evening")):
+            problemas.append("the first sentence must be a hook of at most 10 words, without 'have you ever'/'are you feeling'/greetings")
+        if PROIBIDO_TIT.search(tit):
+            problemas.append("the title uses a worn-out template phrase; write a fresh, specific title")
+        rec = [t.lower() for t in recentes]
+        if any(" ".join(tit.lower().split()[:2]) == " ".join(t.split()[:2]) for t in rec):
+            problemas.append("the title starts like a recent title; change it")
+        if "amen" not in low:
+            problemas.append("include 'Amen' before the closing line")
+        if re.search(r"type amen|scroll past|or else|don't ignore|bad luck", low):
+            problemas.append("remove any pressure or manipulation from the call to action")
         if not problemas:
             break
         pedido += "\nATTENTION, redo it: " + "; ".join(problemas) + "."
-    salvar(EST / "aberturas.json", (aberturas + [" ".join(r.get("texto", "").split()[:12])])[-30:])
-    r.update({"tema": tema, "nome_oracao": nome, "periodo": periodo})
-    if r.get("frase_comentario"):
-        r["fim_tela"] = "Type it below:\\N“{}”".format(r["frase_comentario"].strip(" '\"“”."))
+    salvar(EST / "aberturas.json", (aberturas + [" ".join(r.get("texto", "").split()[:10])])[-30:])
+    r.update({"tema": x, "nome_oracao": x, "formato": fmt, "periodo": periodo})
+    fc = (r.get("frase_comentario") or "").strip(" '\"“”.")
+    r["fim_tela"] = "Type it below:\\N“{}”".format(fc) if fc else (r.get("tela_final") or "Follow for tomorrow's prayer")
     return r
 
 

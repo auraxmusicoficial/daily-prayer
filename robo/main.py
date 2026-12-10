@@ -83,7 +83,7 @@ def um_short(periodo, data, publicar=True):
         quando = datetime.now(BRT) + timedelta(minutes=25)
     tags_hash = " ".join(h if h.startswith("#") else "#" + h for h in r.get("hashtags", []))
     titulo = f"{r['titulo']} ✨ {FIXAS}"[:100]
-    desc = (f"{r.get('descricao', '')}\n\n✨ Share your name and your prayer request in the comments, we'll pray with you.\n"
+    desc = (f"{r.get('descricao', '')}\n\n✨ Leave your prayer request in the comments, we'll pray with you.\n"
             f"🤍 Send this to someone who needs it today.\n🔔 Subscribe for a daily moment with God.\n\n"
             f"📖 {r.get('versiculo_ref', '')}\n\nIllustrative images created with the help of artificial intelligence.\n\n{tags_hash} {FIXAS}")
     tags = ["prayer", "prayer for today", "god", "jesus", "faith", r["tema"], r.get("nome_oracao", "").lower(),
@@ -109,10 +109,16 @@ def um_short(periodo, data, publicar=True):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "roteiro":   # só testa o texto (não gasta imagem, não publica)
+        for per in ("manha", "noite", "manha"):
+            r = roteiro.criar(per)
+            print(f"\n=== {r['formato']} | {r['tema']}\nTÍTULO: {r['titulo']}\nTELA FINAL: {r['fim_tela']}\n"
+                  f"PALAVRAS: {len(r['texto'].split())}\nTEXTO: {r['texto']}")
+        return
     teste = len(sys.argv) > 1 and sys.argv[1] == "teste"
     data = datetime.now(BRT).strftime("%Y-%m-%d")
     feitos, erros = [], []
-    for periodo in (["noite"] if teste else ["manha", "tarde", "noite"]):
+    for periodo in (["noite"] if teste else ["manha", "noite"]):   # 2 por dia: menos e melhor
         ja = [p for p in ler(EST / "publicacoes.json", []) if p["data"] == data and p["periodo"] == periodo]
         if ja and not teste:
             print("já feito:", periodo); continue
