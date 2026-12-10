@@ -115,6 +115,11 @@ Answer only in JSON (all in English):
         rec = [t.lower() for t in recentes]
         if any(" ".join(tit.lower().split()[:2]) == " ".join(t.split()[:2]) for t in rec):
             problemas.append("the title starts like a recent title; change it")
+        if re.search(r"\d", txt):
+            problemas.append("write every number and Bible reference IN WORDS in the spoken text (e.g. 'First Corinthians thirteen')")
+        depois = low.rsplit("amen", 1)[-1] if "amen" in low else ""
+        if len(depois.split()) < 4:
+            problemas.append("after 'Amen' add ONE short closing line with the call to action given")
         if low.startswith("if you") or re.search(r"pause (a|for a) (moment|breath|second)", low):
             problemas.append("do not start with 'If you' and do not use 'pause a moment'; use the hook style given")
         if not problemas:   # conferência bíblica: a citação tem que bater com o versículo real
