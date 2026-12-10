@@ -58,7 +58,12 @@ CTAS = {"momento": ["invite them to write in the comments the moment they are fa
         "versiculo": ["invite them to save this verse for the day they need it", "invite them to write the verse in the comments to make it theirs"],
         "pergunta": ["remind them to answer the question in the comments; we will pray for every answer"],
         "bencao": ["invite them to follow the channel to receive tomorrow's blessing", "invite them to write their name in the comments to receive this blessing"]}
-PROIBIDO_TIT = re.compile(r"find (calm|peace|rest|comfort|strength)|this prayer is for you|with this prayer|pray this with me|in his arms", re.I)
+PROIBIDO_TIT = re.compile(r"find (calm|peace|rest|comfort|strength)|this prayer is for you|with this prayer|pray this with me|in his arms|a gentle prayer|a prayer for", re.I)
+GANCHOS = ["a short, direct statement about the exact situation (e.g. 'Tomorrow they call your name in that waiting room.')",
+           "a tiny concrete scene with one object (e.g. 'Your phone is face down on the table... and you keep checking it.')",
+           "a short question that is NOT 'have you ever' or 'are you' (e.g. 'Who taught you that you have to carry this alone?')",
+           "a surprising truth from the verse said in plain words (e.g. 'God never asked you to have it all figured out.')",
+           "speaking to them like a friend sitting next to them (e.g. 'Hey... I know today was a lot.')"]
 
 
 def _recentes():
@@ -79,18 +84,18 @@ def escolher_tema(periodo):
 def criar(periodo="manha", tema=None, palavras=(90, 118)):
     fmt, x = tema if isinstance(tema, tuple) else escolher_tema(periodo)
     quando, _ = PERIODO[periodo]
-    cta = random.choice(CTAS[fmt])
+    cta = random.choice(CTAS[fmt]); gancho = random.choice(GANCHOS)
     recentes = _recentes()
     aberturas = ler(EST / "aberturas.json", [])
     pedido = f"""FORMAT: {FORMATOS[fmt].format(x=x)}
 It will be published {quando}. Call to action at the end: {cta}.
+Hook style for the first sentence: {gancho}. Do NOT start with "If you" and never use "pause a moment"/"pause a breath".
 Write the SPOKEN text with {palavras[0]} to {palavras[1]} words (about 45 seconds).
 Do NOT repeat these recent openings: {json.dumps(aberturas[-10:], ensure_ascii=False)}
 The title must NOT look like these recent titles (different structure, different words): {json.dumps(recentes, ensure_ascii=False)}
 Answer only in JSON (all in English):
 {{"titulo": "4 to 9 words, specific to THIS video, curiosity or emotion, written like a real person would (no clickbait in capitals, no template)",
- "frase_comentario": "if the call to action asks for a comment: what they will write (3 to 7 words); otherwise empty",
- "tela_final": "the call to action for the screen, up to 7 words",
+ "tela_final": "the same call to action, written for the screen, up to 7 words (e.g. 'Write your moment below', 'Save this verse')",
  "versiculo_ref": "ONLY with numbers, e.g. Psalm 23:1",
  "frase_tela": "the main idea in up to 10 words, in your own words",
  "texto": "spoken text",
@@ -110,6 +115,19 @@ Answer only in JSON (all in English):
         rec = [t.lower() for t in recentes]
         if any(" ".join(tit.lower().split()[:2]) == " ".join(t.split()[:2]) for t in rec):
             problemas.append("the title starts like a recent title; change it")
+        if low.startswith("if you") or re.search(r"pause (a|for a) (moment|breath|second)", low):
+            problemas.append("do not start with 'If you' and do not use 'pause a moment'; use the hook style given")
+        if not problemas:   # conferência bíblica: a citação tem que bater com o versículo real
+            try:
+                ck = json.loads(gerar(f"Bible check. Reference given: {r.get('versiculo_ref')}. Text that paraphrases it: \"{txt}\". "
+                                      "Does the paraphrase really match what that exact verse says (any common translation)? "
+                                      'Answer JSON: {"ok": true/false, "correct_ref": "the right reference with numbers if you know it, else empty"}',
+                                      sistema="You are a careful Bible scholar.", json_saida=True, max_tokens=200))
+                if not ck.get("ok"):
+                    problemas.append(f"the verse quoted does not match {r.get('versiculo_ref')}"
+                                     + (f" (it is {ck['correct_ref']}: use that reference, in the text too)" if ck.get("correct_ref") else "; choose a verse you are sure about"))
+            except Exception as e:
+                print("conferência bíblica indisponível:", str(e)[:80])
         if "amen" not in low:
             problemas.append("include 'Amen' before the closing line")
         if re.search(r"type amen|scroll past|or else|don't ignore|bad luck", low):
@@ -119,8 +137,7 @@ Answer only in JSON (all in English):
         pedido += "\nATTENTION, redo it: " + "; ".join(problemas) + "."
     salvar(EST / "aberturas.json", (aberturas + [" ".join(r.get("texto", "").split()[:10])])[-30:])
     r.update({"tema": x, "nome_oracao": x, "formato": fmt, "periodo": periodo})
-    fc = (r.get("frase_comentario") or "").strip(" '\"“”.")
-    r["fim_tela"] = "Type it below:\\N“{}”".format(fc) if fc else (r.get("tela_final") or "Follow for tomorrow's prayer")
+    r["fim_tela"] = (r.get("tela_final") or "Follow for tomorrow's prayer").strip(" '\"“”")
     return r
 
 
