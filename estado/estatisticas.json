@@ -2,7 +2,7 @@
  "canal": "Father's Embrace",
  "inscritos": "2",
  "views_total": "212",
- "videos": "24",
+ "videos": "25",
  "lista": [
   {
    "id": "tg3I2_kpPFk",
@@ -140,7 +140,7 @@
    "publicado": "2026-12-10T01:00:19Z",
    "status": "public",
    "duracao": "PT1M40S",
-   "views": 24,
+   "views": 25,
    "likes": 1,
    "coment": 0
   },
@@ -150,7 +150,7 @@
    "publicado": "2026-12-10T12:00:18Z",
    "status": "public",
    "duracao": "PT1M43S",
-   "views": 30,
+   "views": 31,
    "likes": 3,
    "coment": 0
   },
@@ -170,18 +170,18 @@
    "publicado": "2026-12-11T01:00:29Z",
    "status": "public",
    "duracao": "PT1M41S",
-   "views": 21,
+   "views": 25,
    "likes": 5,
    "coment": 0
   },
   {
    "id": "k5iagSvvulY",
    "titulo": "When Your Coffee Mug Feels Half Empty ✨ #prayer #faith #christian",
-   "publicado": "2026-12-11T07:29:49Z",
-   "status": "private",
+   "publicado": "2026-12-11T12:00:30Z",
+   "status": "public",
    "duracao": "PT43S",
-   "views": 0,
-   "likes": 0,
+   "views": 26,
+   "likes": 4,
    "coment": 0
   },
   {
@@ -250,6 +250,16 @@
    "publicado": "2026-12-11T00:00:09Z",
    "status": "public",
    "duracao": "PT12M57S",
+   "views": 0,
+   "likes": 0,
+   "coment": 0
+  },
+  {
+   "id": "7pJA-NT-Q1A",
+   "titulo": "Prayer for a Fresh Start | Embrace New Beginnings",
+   "publicado": "2026-12-11T13:51:46Z",
+   "status": "private",
+   "duracao": "PT13M30S",
    "views": 0,
    "likes": 0,
    "coment": 0
