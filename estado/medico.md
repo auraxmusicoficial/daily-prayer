@@ -1,8 +1,9 @@
 # Boletim do robô médico — daily-prayer
-Atualizado em 11/12/2026 02:45 (Brasília)
+Atualizado em 11/12/2026 04:53 (Brasília)
 
 ## Próximos vídeos agendados no YouTube
-- (nenhum encontrado)
+- 11/12 09:00 — When Your Coffee Mug Feels Half Empty ✨ #prayer #faith #christian
+- 11/12 22:00 — Night Before Surgery, Trust His Strength ✨ #prayer #faith #christian
 
 ## O que eu fiz agora
 - nada: estava tudo certo
