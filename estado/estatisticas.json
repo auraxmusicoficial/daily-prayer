@@ -1,8 +1,8 @@
 {
  "canal": "Father's Embrace",
- "inscritos": "9",
+ "inscritos": "11",
  "views_total": "415",
- "videos": "27",
+ "videos": "28",
  "lista": [
   {
    "id": "tg3I2_kpPFk",
@@ -180,7 +180,7 @@
    "publicado": "2026-12-11T12:00:30Z",
    "status": "public",
    "duracao": "PT43S",
-   "views": 203,
+   "views": 215,
    "likes": 24,
    "coment": 0
   },
@@ -190,19 +190,19 @@
    "publicado": "2026-12-12T01:00:24Z",
    "status": "public",
    "duracao": "PT47S",
-   "views": 45,
-   "likes": 7,
+   "views": 68,
+   "likes": 10,
    "coment": 0
   },
   {
    "id": "-yHNusx-dhA",
    "titulo": "Quiet the Mind with One Simple Thought ✨ #prayer #faith #christian",
-   "publicado": "2026-12-12T07:11:55Z",
-   "status": "private",
+   "publicado": "2026-12-12T12:00:30Z",
+   "status": "public",
    "duracao": "PT43S",
-   "views": 0,
-   "likes": 0,
-   "coment": 0
+   "views": 44,
+   "likes": 7,
+   "coment": 2
   },
   {
    "id": "9uHso_0kJ2Q",
@@ -280,6 +280,16 @@
    "publicado": "2026-12-12T00:00:30Z",
    "status": "public",
    "duracao": "PT13M30S",
+   "views": 0,
+   "likes": 0,
+   "coment": 0
+  },
+  {
+   "id": "_eeVfe2Kc6o",
+   "titulo": "Prayer for a Broken Heart | Finding Comfort in God's Embrace",
+   "publicado": "2026-12-12T13:22:12Z",
+   "status": "private",
+   "duracao": "PT13M57S",
    "views": 0,
    "likes": 0,
    "coment": 0
