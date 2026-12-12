@@ -1,7 +1,7 @@
 {
  "canal": "Father's Embrace",
  "inscritos": "8",
- "views_total": "283",
+ "views_total": "415",
  "videos": "27",
  "lista": [
   {
@@ -170,7 +170,7 @@
    "publicado": "2026-12-11T01:00:29Z",
    "status": "public",
    "duracao": "PT1M41S",
-   "views": 28,
+   "views": 29,
    "likes": 5,
    "coment": 0
   },
@@ -180,7 +180,7 @@
    "publicado": "2026-12-11T12:00:30Z",
    "status": "public",
    "duracao": "PT43S",
-   "views": 175,
+   "views": 186,
    "likes": 23,
    "coment": 0
   },
@@ -190,8 +190,28 @@
    "publicado": "2026-12-12T01:00:24Z",
    "status": "public",
    "duracao": "PT47S",
-   "views": 26,
-   "likes": 5,
+   "views": 36,
+   "likes": 6,
+   "coment": 0
+  },
+  {
+   "id": "-yHNusx-dhA",
+   "titulo": "Quiet the Mind with One Simple Thought ✨ #prayer #faith #christian",
+   "publicado": "2026-12-12T07:11:55Z",
+   "status": "private",
+   "duracao": "PT43S",
+   "views": 0,
+   "likes": 0,
+   "coment": 0
+  },
+  {
+   "id": "9uHso_0kJ2Q",
+   "titulo": "What hidden worry keeps you up at night? ✨ #prayer #faith #christian",
+   "publicado": "2026-12-12T07:23:37Z",
+   "status": "private",
+   "duracao": "PT44S",
+   "views": 0,
+   "likes": 0,
    "coment": 0
   },
   {
