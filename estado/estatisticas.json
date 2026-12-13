@@ -180,7 +180,7 @@
    "publicado": "2026-12-11T12:00:30Z",
    "status": "public",
    "duracao": "PT43S",
-   "views": 241,
+   "views": 243,
    "likes": 26,
    "coment": 0
   },
@@ -190,8 +190,8 @@
    "publicado": "2026-12-12T01:00:24Z",
    "status": "public",
    "duracao": "PT47S",
-   "views": 172,
-   "likes": 19,
+   "views": 173,
+   "likes": 20,
    "coment": 0
   },
   {
@@ -200,7 +200,7 @@
    "publicado": "2026-12-12T12:00:30Z",
    "status": "public",
    "duracao": "PT43S",
-   "views": 156,
+   "views": 169,
    "likes": 17,
    "coment": 2
   },
@@ -210,8 +210,28 @@
    "publicado": "2026-12-13T01:00:04Z",
    "status": "public",
    "duracao": "PT44S",
-   "views": 41,
-   "likes": 5,
+   "views": 55,
+   "likes": 4,
+   "coment": 0
+  },
+  {
+   "id": "1vhaukMGj-M",
+   "titulo": "Tonight’s interview nerves, a quiet prayer ✨ #prayer #faith #christian",
+   "publicado": "2026-12-13T07:42:47Z",
+   "status": "private",
+   "duracao": "PT47S",
+   "views": 0,
+   "likes": 0,
+   "coment": 0
+  },
+  {
+   "id": "A9QxHW_hdM0",
+   "titulo": "Quiet your heart before the night’s hush ✨ #prayer #faith #christian",
+   "publicado": "2026-12-13T07:54:22Z",
+   "status": "private",
+   "duracao": "PT45S",
+   "views": 0,
+   "likes": 0,
    "coment": 0
   },
   {
@@ -220,7 +240,7 @@
    "publicado": "2026-12-06T00:00:05Z",
    "status": "public",
    "duracao": "PT13M17S",
-   "views": 5,
+   "views": 6,
    "likes": 0,
    "coment": 0
   },
