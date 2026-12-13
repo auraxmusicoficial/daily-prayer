@@ -1,7 +1,7 @@
 {
  "canal": "Father's Embrace",
- "inscritos": "17",
- "views_total": "558",
+ "inscritos": "18",
+ "views_total": "826",
  "videos": "30",
  "lista": [
   {
@@ -180,8 +180,8 @@
    "publicado": "2026-12-11T12:00:30Z",
    "status": "public",
    "duracao": "PT43S",
-   "views": 240,
-   "likes": 25,
+   "views": 241,
+   "likes": 26,
    "coment": 0
   },
   {
@@ -190,8 +190,8 @@
    "publicado": "2026-12-12T01:00:24Z",
    "status": "public",
    "duracao": "PT47S",
-   "views": 163,
-   "likes": 20,
+   "views": 172,
+   "likes": 19,
    "coment": 0
   },
   {
@@ -200,7 +200,7 @@
    "publicado": "2026-12-12T12:00:30Z",
    "status": "public",
    "duracao": "PT43S",
-   "views": 134,
+   "views": 156,
    "likes": 17,
    "coment": 2
   },
@@ -210,8 +210,8 @@
    "publicado": "2026-12-13T01:00:04Z",
    "status": "public",
    "duracao": "PT44S",
-   "views": 1,
-   "likes": 0,
+   "views": 41,
+   "likes": 5,
    "coment": 0
   },
   {
