@@ -2,7 +2,7 @@
  "canal": "Father's Embrace",
  "inscritos": "18",
  "views_total": "826",
- "videos": "30",
+ "videos": "31",
  "lista": [
   {
    "id": "tg3I2_kpPFk",
@@ -180,7 +180,7 @@
    "publicado": "2026-12-11T12:00:30Z",
    "status": "public",
    "duracao": "PT43S",
-   "views": 244,
+   "views": 245,
    "likes": 27,
    "coment": 0
   },
@@ -190,8 +190,8 @@
    "publicado": "2026-12-12T01:00:24Z",
    "status": "public",
    "duracao": "PT47S",
-   "views": 179,
-   "likes": 20,
+   "views": 189,
+   "likes": 21,
    "coment": 0
   },
   {
@@ -200,7 +200,7 @@
    "publicado": "2026-12-12T12:00:30Z",
    "status": "public",
    "duracao": "PT43S",
-   "views": 181,
+   "views": 183,
    "likes": 17,
    "coment": 2
   },
@@ -210,18 +210,18 @@
    "publicado": "2026-12-13T01:00:04Z",
    "status": "public",
    "duracao": "PT44S",
-   "views": 93,
-   "likes": 13,
+   "views": 113,
+   "likes": 17,
    "coment": 0
   },
   {
    "id": "1vhaukMGj-M",
    "titulo": "Tonight’s interview nerves, a quiet prayer ✨ #prayer #faith #christian",
-   "publicado": "2026-12-13T07:42:47Z",
-   "status": "private",
+   "publicado": "2026-12-13T12:00:22Z",
+   "status": "public",
    "duracao": "PT47S",
-   "views": 0,
-   "likes": 0,
+   "views": 36,
+   "likes": 5,
    "coment": 0
   },
   {
@@ -310,6 +310,16 @@
    "publicado": "2026-12-13T00:00:25Z",
    "status": "public",
    "duracao": "PT13M57S",
+   "views": 0,
+   "likes": 0,
+   "coment": 0
+  },
+  {
+   "id": "kVWh0oIxbN8",
+   "titulo": "Prayer for a Prodigal Child | A Gentle Father’s Embrace",
+   "publicado": "2026-12-13T13:24:11Z",
+   "status": "private",
+   "duracao": "PT13M23S",
    "views": 0,
    "likes": 0,
    "coment": 0
