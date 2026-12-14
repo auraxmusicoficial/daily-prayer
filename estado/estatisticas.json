@@ -2,7 +2,7 @@
  "canal": "Father's Embrace",
  "inscritos": "19",
  "views_total": "1275",
- "videos": "33",
+ "videos": "34",
  "lista": [
   {
    "id": "tg3I2_kpPFk",
@@ -220,8 +220,8 @@
    "publicado": "2026-12-13T12:00:22Z",
    "status": "public",
    "duracao": "PT47S",
-   "views": 175,
-   "likes": 11,
+   "views": 177,
+   "likes": 12,
    "coment": 0
   },
   {
@@ -230,18 +230,18 @@
    "publicado": "2026-12-14T01:00:19Z",
    "status": "public",
    "duracao": "PT45S",
-   "views": 23,
+   "views": 26,
    "likes": 4,
    "coment": 0
   },
   {
    "id": "f-eIiYFceT8",
    "titulo": "Who taught you motherhood feels so lonely? ✨ #prayer #faith #christian",
-   "publicado": "2026-12-14T07:53:17Z",
-   "status": "private",
+   "publicado": "2026-12-14T12:00:31Z",
+   "status": "public",
    "duracao": "PT49S",
-   "views": 0,
-   "likes": 0,
+   "views": 29,
+   "likes": 5,
    "coment": 0
   },
   {
@@ -340,6 +340,16 @@
    "publicado": "2026-12-14T00:00:25Z",
    "status": "public",
    "duracao": "PT13M23S",
+   "views": 0,
+   "likes": 0,
+   "coment": 0
+  },
+  {
+   "id": "Nl81u70Guo4",
+   "titulo": "Prayer for Anxiety | Find Calm in Father’s Embrace",
+   "publicado": "2026-12-14T14:15:12Z",
+   "status": "private",
+   "duracao": "PT13M29S",
    "views": 0,
    "likes": 0,
    "coment": 0
