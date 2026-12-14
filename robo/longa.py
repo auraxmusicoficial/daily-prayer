@@ -115,9 +115,10 @@ def roteiro(rnd):
             f'Prayer name: "{nome}" (main focus: {tema}). The speaker is a NARRATOR who prays for the viewer '
             "(NEVER in the first person as Jesus or God). Gentle, warm, reverent tone; no absolute promises; short sentences "
             "with pauses (use ellipses ...). No emojis. Write numbers in words.")
-    meta = json.loads(gerar(base + f'\nAnswer only in JSON: {{"titulo": "title with the prayer name, up to 10 words, e.g. '
-                                   f"'A Quiet {nome} | Rest in God\'s Presence'\", \"descricao\": \"3 lines\", "
-                                   f'"hashtags": ["#prayer", "... 6 total"]}}', json_saida=True))
+    recentes = [x.get("titulo", "") for x in ler(EST / "longas.json", [])[-20:]]
+    meta = json.loads(gerar(base + "\n" + "TITLE: emotional and direct, connecting with someone who is hurting, AND with the words people search on YouTube (e.g. 'prayer for sleep', 'prayer for anxiety', 'prayer for my family'); up to 12 words; no promises that can't be kept. Style examples (don't copy): 'Prayer for Sleep | Give God Everything Tonight', 'A Prayer for When You're Going Through the Hardest Season', '3AM Prayer for When You Can't Sleep', 'Prayer for When Anxiety Won't Let You Breathe'. Don't use the template '| Find Calm in Father's Embrace'. "
+                            + f"Do not repeat these recent titles: {json.dumps(recentes, ensure_ascii=False)}\n"
+                            + 'Answer only in JSON: {"titulo": "...", "descricao": "3 lines", "hashtags": ["#prayer", "... 6 total"]}', json_saida=True))
     if isinstance(meta, list):
         meta = meta[0] if meta and isinstance(meta[0], dict) else {}
     secoes, anterior = [], ""
