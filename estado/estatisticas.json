@@ -1,7 +1,7 @@
 {
  "canal": "Father's Embrace",
  "inscritos": "20",
- "views_total": "1349",
+ "views_total": "1481",
  "videos": "36",
  "lista": [
   {
@@ -240,8 +240,8 @@
    "publicado": "2026-12-14T12:00:31Z",
    "status": "public",
    "duracao": "PT49S",
-   "views": 83,
-   "likes": 7,
+   "views": 88,
+   "likes": 8,
    "coment": 0
   },
   {
@@ -250,8 +250,28 @@
    "publicado": "2026-12-15T01:00:06Z",
    "status": "public",
    "duracao": "PT45S",
-   "views": 1,
+   "views": 13,
    "likes": 1,
+   "coment": 0
+  },
+  {
+   "id": "ztXwRkw6O00",
+   "titulo": "A candle in your darkest hallway ✨ #prayer #faith #christian",
+   "publicado": "2026-12-15T07:33:41Z",
+   "status": "private",
+   "duracao": "PT46S",
+   "views": 0,
+   "likes": 0,
+   "coment": 0
+  },
+  {
+   "id": "wRIXKJyEjhM",
+   "titulo": "Starting Over When Hope Feels Fragile ✨ #prayer #faith #christian",
+   "publicado": "2026-12-15T07:44:20Z",
+   "status": "private",
+   "duracao": "PT46S",
+   "views": 0,
+   "likes": 0,
    "coment": 0
   },
   {
@@ -260,7 +280,7 @@
    "publicado": "2026-12-06T00:00:05Z",
    "status": "public",
    "duracao": "PT13M17S",
-   "views": 7,
+   "views": 8,
    "likes": 0,
    "coment": 0
   },
