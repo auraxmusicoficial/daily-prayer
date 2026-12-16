@@ -70,7 +70,7 @@
    "publicado": "2026-12-07T17:00:14Z",
    "status": "public",
    "duracao": "PT1M36S",
-   "views": 5,
+   "views": 6,
    "likes": 0,
    "coment": 0
   },
@@ -230,7 +230,7 @@
    "publicado": "2026-12-14T01:00:19Z",
    "status": "public",
    "duracao": "PT45S",
-   "views": 51,
+   "views": 52,
    "likes": 6,
    "coment": 0
   },
@@ -250,7 +250,7 @@
    "publicado": "2026-12-15T01:00:06Z",
    "status": "public",
    "duracao": "PT45S",
-   "views": 23,
+   "views": 24,
    "likes": 2,
    "coment": 0
   },
@@ -260,7 +260,7 @@
    "publicado": "2026-12-15T12:00:20Z",
    "status": "public",
    "duracao": "PT46S",
-   "views": 118,
+   "views": 119,
    "likes": 29,
    "coment": 2
   },
@@ -271,6 +271,26 @@
    "status": "public",
    "duracao": "PT46S",
    "views": 2,
+   "likes": 0,
+   "coment": 0
+  },
+  {
+   "id": "ltogSBifWqE",
+   "titulo": "A gentle prayer for your big decision today ✨ #prayer #faith #christia",
+   "publicado": "2026-12-16T06:36:37Z",
+   "status": "private",
+   "duracao": "PT43S",
+   "views": 0,
+   "likes": 0,
+   "coment": 0
+  },
+  {
+   "id": "_wFs6TAJQMQ",
+   "titulo": "When the job search feels endless, pause awhile ✨ #prayer #faith #chri",
+   "publicado": "2026-12-16T06:47:37Z",
+   "status": "private",
+   "duracao": "PT45S",
+   "views": 0,
    "likes": 0,
    "coment": 0
   },
@@ -370,7 +390,7 @@
    "publicado": "2026-12-15T00:00:16Z",
    "status": "public",
    "duracao": "PT13M29S",
-   "views": 0,
+   "views": 1,
    "likes": 0,
    "coment": 0
   },
